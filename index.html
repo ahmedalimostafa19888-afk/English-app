@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="English & Aussie Cards" />
+  <title>بطاقات الإنجليزية واللهجة الأسترالية</title>
+
+  <!-- Inline PWA Manifest so it installs cleanly as a standalone app -->
+  <link rel="manifest" href='data:application/manifest+json,{
+    "name": "English & Aussie Flashcards",
+    "short_name": "AussieCards",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#0f172a",
+    "theme_color": "#0f766e",
+    "icons": [
+      {
+        "src": "data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%230f766e%22/><text x=%2250%25%22 y=%2255%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2252%22>🇦🇺</text></svg>",
+        "sizes": "512x512",
+        "type": "image/svg+xml"
+      }
+    ]
+  }' />
+
+  <!-- Google Fonts: Cairo for Arabic & Inter for English -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: #ccfbf1;
+      --accent: #d97706;
+      --accent-soft: #fef3c7;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --warning: #ea580c;
+      --warning-soft: #ffedd5;
+      --border: #e2e8f0;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --surface: #1e293b;
+      --surface-alt: #0f172a;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #14b8a6;
+      --primary-hover: #0d9488;
+      --primary-soft: rgba(20, 184, 166, 0.16);
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.16);
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.16);
+      --warning: #fb923c;
+      --warning-soft: rgba(251, 146, 60, 0.16);
+      --border: #334155;
+      --shadow: 0 12px 30px -5px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .en {
+      font-family: 'Inter', sans-serif;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 520px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .brand span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface-alt);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 9px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Progress Section */
+    .progress-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-alt);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 99px;
+      transition: width 0.35s ease;
+      width: 0%;
+    }
+
+    /* 3D Flashcard */
+    .card-scene {
+      perspective: 1200px;
+      width: 100%;
+      height: 360px;
+      cursor: pointer;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+    }
+
+    .card-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .badge.context {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .badge.mastered-tag {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .speak-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .speak-btn:active {
+      transform: scale(0.95);
+    }
+
+    .card-front-content {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin: auto 0;
+    }
+
+    .main-phrase {
+      font-size: 1.45rem;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .hint-box {
+      background: var(--surface-alt);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .tap-hint {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Back of Card Details */
+    .back-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: auto 0;
+    }
+
+    .explanation-box {
+      background: var(--surface-alt);
+      padding: 12px 14px;
+      border-radius: 14px;
+      border-right: 4px solid var(--primary);
+    }
+
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .explanation-text {
+      font-size: 0.93rem;
+      line-height: 1.65;
+      color: var(--text);
+    }
+
+    .example-box {
+      background: var(--surface-alt);
+      padding: 12px 14px;
+      border-radius: 14px;
+      border-right: 4px solid var(--accent);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .example-en {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.45;
+      text-align: left;
+    }
+
+    .example-ar {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Controls */
+    .controls-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .action-btn {
+      border: none;
+      border-radius: 14px;
+      padding: 12px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .action-btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-review {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .btn-mastered {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .card-counter {
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      min-width: 65px;
+      text-align: center;
+    }
+
+    .add-ai-btn {
+      width: 100%;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      padding: 13px;
+      border-radius: 14px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(15, 118, 110, 0.3);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 500px;
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h2 {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .pack-btn {
+      width: 100%;
+      text-align: right;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.9rem;
+    }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+
+  <div class="app-container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">🇦🇺</div>
+        <div>
+          <h1>بطاقات الإنجليزية والأسترالية</h1>
+          <span>قواعد • تعبيرات اصطلاحية • لهجة أسترالية</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="resetBtn" title="إعادة ضبط التقدم">🔄</button>
+        <button class="icon-btn" id="themeBtn" title="تبديل المظهر">🌙</button>
+      </div>
+    </header>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" data-cat="grammar">قواعد اللغة</button>
+      <button class="tab-btn" data-cat="idioms">تعبيرات Idioms</button>
+      <button class="tab-btn" data-cat="aussie">اللهجة الأسترالية</button>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-box">
+      <div class="progress-header">
+        <span id="progressLabel">التقدم في هذا القسم</span>
+        <span id="progressCount">0 / 0 محفوظة</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressBar"></div>
+      </div>
+    </div>
+
+    <!-- 3D Flashcard -->
+    <div class="card-scene" id="cardScene">
+      <div class="card-inner" id="cardInner">
+        <!-- Front -->
+        <div class="card-face card-front">
+          <div class="card-top-bar">
+            <span class="badge context" id="frontContext">سياق الاستخدام</span>
+            <button class="speak-btn" id="speakFrontBtn" type="button">🔊 استمع</button>
+          </div>
+          <div class="card-front-content">
+            <div class="main-phrase en" id="frontPhrase">Loading...</div>
+            <div class="hint-box" id="frontHint">المعنى المختصر</div>
+          </div>
+          <div class="tap-hint">👆 اضغط على البطاقة لقلبها ورؤية الشرح والمثال</div>
+        </div>
+
+        <!-- Back -->
+        <div class="card-face card-back">
+          <div class="card-top-bar">
+            <span class="badge" id="backStatusBadge">قيد المراجعة</span>
+            <button class="speak-btn" id="speakExampleBtn" type="button">🔊 نطق المثال</button>
+          </div>
+          <div class="back-section">
+            <div class="explanation-box">
+              <span class="section-label">الشرح والتفاصيل بالعربية:</span>
+              <p class="explanation-text" id="backExplanation"></p>
+            </div>
+            <div class="example-box">
+              <span class="section-label" style="color: var(--accent);">مثال واقعي:</span>
+              <p class="example-en en" id="backExampleEn"></p>
+              <p class="example-ar" id="backExampleAr"></p>
+            </div>
+          </div>
+          <div class="tap-hint">👆 اضغط للعودة لوجه البطاقة</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Review / Mastered -->
+    <div class="controls-row">
+      <button class="action-btn btn-review" id="reviewBtn">🔁 أحتاج مراجعة</button>
+      <button class="action-btn btn-mastered" id="masteredBtn">✅ تم الحفظ</button>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-row">
+      <button class="nav-btn" id="prevBtn">➡️ السابقة</button>
+      <span class="card-counter" id="cardCounter">1 / 5</span>
+      <button class="nav-btn" id="nextBtn">التالية ⬅️</button>
+    </div>
+
+    <!-- Add More Cards -->
+    <button class="add-ai-btn" id="openModalBtn">✨ إضافة بطاقات جديدة أو حزمة جاهزة</button>
+  </div>
+
+  <!-- Modal for Extra Packs & Custom Cards -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>إضافة بطاقات جديدة</h2>
+        <button class="icon-btn" id="closeModalBtn">✕</button>
+      </div>
+
+      <button class="pack-btn" id="loadExtraPackBtn">
+        ⚡ توليد وإضافة 5 بطاقات إضافية للقسم الحالي فوراً
+      </button>
+
+      <hr style="border: 0; border-top: 1px solid var(--border); margin: 4px 0;" />
+
+      <div class="form-group">
+        <label>أو أضف بطاقتك الخاصة يدوياً:</label>
+        <input type="text" id="customPhrase" class="en" placeholder="English phrase / rule (e.g., Fair dinkum)" />
+      </div>
+      <div class="form-group">
+        <input type="text" id="customHint" placeholder="المعنى المختصر بالعربية (مثال: حقاً / بجدية)" />
+      </div>
+      <div class="form-group">
+        <input type="text" id="customContext" placeholder="وسم السياق (مثال: عامي أسترالي يومي)" />
+      </div>
+      <div class="form-group">
+        <textarea id="customExplanation" rows="2" placeholder="الشرح التفصيلي بالعربية متى وكيف تُستخدم..."></textarea>
+      </div>
+      <div class="form-group">
+        <input type="text" id="customExEn" class="en" placeholder="Example sentence in English..." />
+      </div>
+      <div class="form-group">
+        <input type="text" id="customExAr" placeholder="ترجمة المثال بالعربية..." />
+      </div>
+      <button class="add-ai-btn" id="saveCustomCardBtn">💾 حفظ البطاقة في هذا القسم</button>
+    </div>
+  </div>
+
+  <script>
+    const INITIAL_DECKS = {
+      grammar: [
+        {
+          id: 'g1',
+          phrase: "Third Conditional: If it hadn't been for..., I wouldn't have...",
+          hint: "الحالة الشرطية الثالثة (لولا... لما حدث... في الماضي)",
+          context: "قواعد أساسية • التعبير عن الامتنان أو الندم",
+          explanation: "تُستخدم للتعبير عن موقف افتراضي في الماضي لم يحدث، وتخيل نتيجة مختلفة لما حدث بالفعل. التركيب: (If + had + V3) في جملة الشرط، و(would have + V3) في جملة النتيجة.",
+          exampleEn: "If it hadn't been for what you did, I wouldn't have succeeded.",
+          exampleAr: "لو لم يكن ما فعلته أنت (لولا ما فعلته)، لما كنت قد نجحت."
+        },
+        {
+          id: 'g2',
+          phrase: "Used to + Infinitive vs. Be used to + V-ing",
+          hint: "الفرق بين عادة انتهت في الماضي، والاعتياد على شيء حالياً",
+          context: "قواعد شائعة • تجنب الخلط",
+          explanation: "نستخدم (used to + المصدر) لوصف عادة كانت تحدث في الماضي وتوقفت الآن. أما (am/is/are used to + فعل ينتهي بـ ing) فتعني أنك معتاد على الأمر حالياً ولم يعد غريباً أو صعباً عليك.",
+          exampleEn: "I'm used to working night shifts at the hospital now.",
+          exampleAr: "أنا معتاد على العمل في المناوبات الليلية بالمستشفى الآن."
+        },
+        {
+          id: 'g3',
+          phrase: "Present Perfect: Have / Has + Past Participle (V3)",
+          hint: "المضارع التام (حدث في الماضي وله أثر أو مستمر حتى الآن)",
+          context: "أزمنة اللغة • محادثات العمل والحياة",
+          explanation: "يُستخدم للحديث عن خبرات حياتية دون تحديد وقت دقيق، أو حدث بدأ في الماضي وما زال مستمراً حتى اللحظة (مع since و for).",
+          exampleEn: "I have lived in Australia for over three years.",
+          exampleAr: "أعيش في أستراليا منذ أكثر من ثلاث سنوات (وما زلت)."
+        },
+        {
+          id: 'g4',
+          phrase: "Should have + Past Participle (V3)",
+          hint: "كان ينبغي أن... (لوم أو نصيحة متأخرة عن الماضي)",
+          context: "أفعال ناقصة في الماضي",
+          explanation: "تُستخدم للتعبير عن أن شيئاً كان من الأفضل فعله في الماضي لكنه لم يحدث.",
+          exampleEn: "You should have double-checked the dose before dispensing.",
+          exampleAr: "كان ينبغي عليك مراجعة الجرعة مرتين قبل الصرف."
+        },
+        {
+          id: 'g5',
+          phrase: "Relative Clauses: Who / Which / Whose",
+          hint: "ضمائر الوصل لربط الجمل دون تكرار",
+          context: "بناء جمل احترافية",
+          explanation: "نستخدم (who) للعاقل، و(which) لغير العاقل، و(whose) للملكية لربط جملتين وإضافة معلومات دقيقة بسلاسة.",
+          exampleEn: "The colleague whose shift I covered thanked me warmly.",
+          exampleAr: "الزميل الذي غطيت مناوبته شكرني بحرارة."
+        }
+      ],
+      idioms: [
+        {
+          id: 'i1',
+          phrase: "Break the ice",
+          hint: "كسر الجليد / إزالة التوتر في بداية اللقاء",
+          context: "تعبير يومي ومهني",
+          explanation: "المعنى الحرفي 'يكسر الجليد'، لكن المعنى الاصطلاحي هو بدء حديث لطيف أو مزحة بسيطة لإزالة الحرج والتوتر بين أشخاص يلتقون لأول مرة أو في بداية اجتماع.",
+          exampleEn: "He told a quick story about the weather to break the ice.",
+          exampleAr: "حكى قصة سريعة عن الطقس ليكسر الجليد ويزيل التوتر."
+        },
+        {
+          id: 'i2',
+          phrase: "Hit the nail on the head",
+          hint: "أصاب كبد الحقيقة / وصف المشكلة بدقة تامة",
+          context: "تعبير شائع في النقاشات والعمل",
+          explanation: "يُقال عندما يشخّص شخص ما سبب المشكلة أو يقول الرأي الصحيح بدقة متناهية.",
+          exampleEn: "You hit the nail on the head with that diagnosis.",
+          exampleAr: "لقد أصبت كبد الحقيقة بهذا التشخيص."
+        },
+        {
+          id: 'i3',
+          phrase: "Under the weather",
+          hint: "يشعر بتوعك صحي خفيف / ليس في أفضل حالاته",
+          context: "تعبير مهذب عن التعب",
+          explanation: "تعبير مهذب وشائع جداً لقول إنك تشعر بإرهاق أو بداية برد أو تعب خفيف دون الدخول في تفاصيل طبية.",
+          exampleEn: "I'm feeling a bit under the weather today, so I'll rest early.",
+          exampleAr: "أشعر ببعض التوعك اليوم، لذا سأخلد للراحة مبكراً."
+        },
+        {
+          id: 'i4',
+          phrase: "Bite the bullet",
+          hint: "يتشجع ويواجه أمراً صعباً لا مفر منه",
+          context: "تعبير تحفيزي",
+          explanation: "يعني اتخاذ قرار حاسم بالقيام بمهمة صعبة أو غير مريحة كنت تؤجلها لفترة طويلة.",
+          exampleEn: "I decided to bite the bullet and start studying for the exam.",
+          exampleAr: "قررت أن أتشجع وأبدأ المذاكرة للامتحان."
+        },
+        {
+          id: 'i5',
+          phrase: "Call it a day",
+          hint: "ينهي العمل لهذا اليوم / يكتفي بما أنجزه",
+          context: "يُستخدم بكثرة في العمل",
+          explanation: "تُقال عندما تقرر التوقف عن العمل أو الدراسة لبقية اليوم لأنك أنجزت ما يكفي أو حان وقت الراحة.",
+          exampleEn: "We've covered all the patients on the ward; let's call it a day.",
+          exampleAr: "لقد راجعنا جميع المرضى في القسم؛ لننهِ العمل لهذا اليوم."
+        }
+      ],
+      aussie: [
+        {
+          id: 'a1',
+          phrase: "No worries",
+          hint: "ولا يهمك / عفواً / بكل سرور",
+          context: "يومي ومهذب • في العمل والشارع",
+          explanation: "أشهر عبارة في أستراليا على الإطلاق! تُستخدم كبديل ودود لـ (You're welcome) عند الشكر، أو كبديل لـ (It's okay) عندما يعتذر لك أحد، أو لتأكيد أن الأمر بسيط ولن يسبب أي إزعاج.",
+          exampleEn: "Thanks for helping me with the roster! — No worries at all, mate.",
+          exampleAr: "شكراً لمساعدتي في جدول المناوبات! — ولا يهمك إطلاقاً يا صديقي."
+        },
+        {
+          id: 'a2',
+          phrase: "Arvo",
+          hint: "فترة بعد الظهر (اختصار Afternoon)",
+          context: "عامي أسترالي يومي",
+          explanation: "الأستراليون يحبون اختصار الكلمات وإضافة حرف (o) في نهايتها. كلمة (Arvo) تعني Afternoon (بعد الظهر) وتُستخدم في المحادثات اليومية وفي رسائل الزملاء.",
+          exampleEn: "I'll drop by the pharmacy this arvo around 4 PM.",
+          exampleAr: "سأمرّ على الصيدلية بعد ظهر اليوم حوالي الساعة الرابعة."
+        },
+        {
+          id: 'a3',
+          phrase: "Flat out",
+          hint: "مشغول جداً لأقصى درجة",
+          context: "يُستخدم في العمل والحياة اليومية",
+          explanation: "تُقال عندما يكون يومك مزدحماً للغاية ولا تجد دقيقة فراغ واحدة (مثل: Flat out like a lizard drinking).",
+          exampleEn: "Sorry I missed your call, we've been flat out in the clinic all morning.",
+          exampleAr: "آسف لأنني لم أرد على اتصالك، كنا مشغولين جداً في العيادة طوال الصباح."
+        },
+        {
+          id: 'a4',
+          phrase: "Have a yarn",
+          hint: "يتجاذب أطراف الحديث / دردشة ودية",
+          context: "ودود واجتماعي",
+          explanation: "تعني إجراء محادثة ودية وغير رسمية، أو الجلوس للتحدث والاطمئنان على الأحوال، وهي كلمة محببة جداً في الثقافة الأسترالية.",
+          exampleEn: "Let's grab a coffee and have a quick yarn during our break.",
+          exampleAr: "دعنا نأخذ قهوة وندردش قليلاً خلال استراحتنا."
+        },
+        {
+          id: 'a5',
+          phrase: "Heaps good",
+          hint: "رائع جداً / ممتاز للغاية",
+          context: "عامي أسترالي غير رسمي",
+          explanation: "كلمة (Heaps) في أستراليا تعني (كثيراً جداً / للغاية) بدلاً من (Very أو A lot). تُستخدم بكثرة خصوصاً في جنوب أستراليا وفيكتوريا.",
+          exampleEn: "The fishing trip at the jetty was heaps good!",
+          exampleAr: "رحلة الصيد عند الرصيف البحري كانت رائعة للغاية!"
+        }
+      ]
+    };
+
+    const EXTRA_PACKS = {
+      grammar: [
+        {
+          id: 'g_ex1',
+          phrase: "Passive Voice: The report was submitted on time.",
+          hint: "المبني للمجهول (التركيز على الحدث لا الفاعل)",
+          context: "كتابة رسمية وتقارير",
+          explanation: "نستخدم المبني للمجهول (be + V3) عندما يكون الحدث أهم من الشخص الذي قام به، وهو أساسي في التقارير الطبية والرسمية.",
+          exampleEn: "The medication was administered intravenously.",
+          exampleAr: "تم إعطاء الدواء عن طريق الوريد."
+        },
+        {
+          id: 'g_ex2',
+          phrase: "Wish + Past Simple (I wish I had more time)",
+          hint: "التمني في الحاضر (عكس الواقع الحالي)",
+          context: "التعبير عن الأمنيات",
+          explanation: "عندما تتمنى تغيّر وضع حالي في الوقت الحاضر، نستخدم الفعل في الماضي البسيط بعد (I wish).",
+          exampleEn: "I wish I lived closer to the beach.",
+          exampleAr: "أتمنى لو كنت أعيش أقرب إلى الشاطئ."
+        },
+        {
+          id: 'g_ex3',
+          phrase: "Despite / In spite of + Noun / V-ing",
+          hint: "بالرغم من...",
+          context: "أدوات الربط المتقدمة",
+          explanation: "تُستخدم لإظهار التناقض، ويأتي بعدها اسم أو فعل ينتهي بـ (ing) وليس جملة كاملة.",
+          exampleEn: "Despite being tired, he finished all his study tasks.",
+          exampleAr: "بالرغم من كونه متعباً، أنهى جميع مهام دراسته."
+        },
+        {
+          id: 'g_ex4',
+          phrase: "By the time + Past Simple, Past Perfect",
+          hint: "بحلول الوقت الذي... كان قد حدث...",
+          context: "ترتيب الأحداث في الماضي",
+          explanation: "توضح أن حدثاً ما اكتمل تماماً قبل وقوع حدث آخر في الماضي.",
+          exampleEn: "By the time we arrived at the jetty, the sun had already set.",
+          exampleAr: "بحلول الوقت الذي وصلنا فيه إلى الرصيف، كانت الشمس قد غربت بالفعل."
+        },
+        {
+          id: 'g_ex5',
+          phrase: "Had better + Infinitive",
+          hint: "من الأفضل أن... (نصيحة قوية لتجنب مشكلة)",
+          context: "إعطاء نصيحة حاسمة",
+          explanation: "تُستخدم لتقديم نصيحة قوية في موقف محدد، وغالباً ما توحي بوجود عواقب سلبية إذا لم تُنفذ.",
+          exampleEn: "We'd better leave early to avoid traffic.",
+          exampleAr: "من الأفضل أن نغادر مبكراً لتجنب الزحام."
+        }
+      ],
+      idioms: [
+        {
+          id: 'i_ex1',
+          phrase: "On the same page",
+          hint: "متفقون في الرأي / على نفس الموجة",
+          context: "اجتماعات العمل",
+          explanation: "تعني أن الجميع يفهمون الخطة ويتفقون على نفس الأهداف والطريقة.",
+          exampleEn: "Let's have a brief meeting to make sure we're all on the same page.",
+          exampleAr: "لنعقد اجتماعاً قصيراً لنتأكد أننا جميعاً متفقون على نفس الخطة."
+        },
+        {
+          id: 'i_ex2',
+          phrase: "Go the extra mile",
+          hint: "يبذل جهداً إضافياً يفوق المتوقع",
+          context: "تعبير إيجابي ومهني",
+          explanation: "يُقال عن الشخص الذي يقدم مساعدة أو جودة عمل تتجاوز المطلوب منه بكثير.",
+          exampleEn: "She always goes the extra mile to help new staff settle in.",
+          exampleAr: "هي دائماً تبذل جهداً إضافياً لمساعدة الموظفين الجدد على التأقلم."
+        },
+        {
+          id: 'i_ex3',
+          phrase: "Piece of cake",
+          hint: "سهل جداً / في غاية البساطة",
+          context: "تعبير يومي",
+          explanation: "يُستخدم لوصف مهمة أو اختبار كان أسهل بكثير مما توقعت.",
+          exampleEn: "Once you understand the rule, the quiz is a piece of cake.",
+          exampleAr: "بمجرد أن تفهم القاعدة، يصبح الاختبار سهلاً للغاية."
+        },
+        {
+          id: 'i_ex4',
+          phrase: "Burn the midnight oil",
+          hint: "يسهر لوقت متأخر في الدراسة أو العمل",
+          context: "الدراسة والاجتهاد",
+          explanation: "يعني السهر حتى ساعات متأخرة من الليل لإنجاز عمل مهم أو المذاكرة للامتحانات.",
+          exampleEn: "He has been burning the midnight oil to finish his master's assignments.",
+          exampleAr: "كان يسهر حتى وقت متأخر من الليل لإنهاء واجبات الماجستير."
+        },
+        {
+          id: 'i_ex5',
+          phrase: "Better late than never",
+          hint: "أن تصل متأخراً خير من ألا تصل أبداً",
+          context: "موقف يومي",
+          explanation: "تُقال لتشجيع شخص تأخر في إنجاز أمر ما أو الحضور، بأن القيام به متأخراً أفضل من تركه نهائياً.",
+          exampleEn: "You finally started learning Aussie slang—better late than never!",
+          exampleAr: "أخيراً بدأت تتعلم اللهجة الأسترالية — أن تبدأ متأخراً خير من ألا تبدأ أبداً!"
+        }
+      ],
+      aussie: [
+        {
+          id: 'a_ex1',
+          phrase: "Good on ya!",
+          hint: "أحسنت! / برافو عليك!",
+          context: "تشجيع ومدح أسترالي",
+          explanation: "اختصار لعبارة (Good on you)، وتُقال لتهنئة شخص أو مدحه على إنجاز أو موقف جيد قام به.",
+          exampleEn: "You passed your final practical exam? Good on ya, mate!",
+          exampleAr: "اجتزت امتحانك العملي النهائي؟ أحسنت يا صديقي!"
+        },
+        {
+          id: 'a_ex2',
+          phrase: "Ta",
+          hint: "شكراً (اختصار سريع ولطيف لـ Thank you)",
+          context: "يومي سريع • في المتاجر والمقاهي",
+          explanation: "كلمة قصيرة جداً وشائعة في أستراليا وبريطانيا تُقال عند استلام القهوة أو الباقي في المتجر بمعنى 'شكراً'.",
+          exampleEn: "Here's your flat white. — Ta, appreciate it!",
+          exampleAr: "تفضل قهوتك (فلات وايت). — شكراً، أقدّر ذلك!"
+        },
+        {
+          id: 'a_ex3',
+          phrase: "Brekkie",
+          hint: "وجبة الإفطار (اختصار Breakfast)",
+          context: "عامي أسترالي يومي",
+          explanation: "تُستخدم طوال الوقت بدلاً من كلمة Breakfast، سواء في البيت أو في قوائم المقاهي الأسترالية.",
+          exampleEn: "Let's grab some brekkie before we head out.",
+          exampleAr: "دعنا نتناول الإفطار قبل أن نخرج."
+        },
+        {
+          id: 'a_ex4',
+          phrase: "Chuck a sickie",
+          hint: "يأخذ إجازة مرضية (حتى لو لم يكن مريضاً فعلاً)",
+          context: "عامي أسترالي • بين الأصدقاء",
+          explanation: "تعبير أسترالي شهير يعني التغيب عن العمل بحجة المرض لأخذ يوم راحة. انتبه: يُستخدم للمزاح بين الأصدقاء وليس في رسالة رسمية للمدير!",
+          exampleEn: "He joked about chucking a sickie on Friday to go fishing.",
+          exampleAr: "مزح بشأن أخذ إجازة مرضية يوم الجمعة ليذهب للصيد."
+        },
+        {
+          id: 'a_ex5',
+          phrase: "Servo",
+          hint: "محطة الوقود (Service Station)",
+          context: "عامي أسترالي يومي",
+          explanation: "الأستراليون يطلقون على محطة البنزين اسم (Servo) اختصاراً لـ Service Station.",
+          exampleEn: "I need to stop at the servo to grab some ice and bait.",
+          exampleAr: "أحتاج أن أتوقف عند محطة الوقود لأشتري بعض الثلج وطُعم الصيد."
+        }
+      ]
+    };
+
+    // State
+    let decks = JSON.parse(localStorage.getItem('aussie_decks_v1')) || INITIAL_DECKS;
+    let masteredIds = new Set(JSON.parse(localStorage.getItem('aussie_mastered_v1')) || []);
+    let extraLoaded = JSON.parse(localStorage.getItem('aussie_extra_v1')) || { grammar: false, idioms: false, aussie: false };
+    let currentCat = 'grammar';
+    let currentIndex = 0;
+
+    // Elements
+    const cardInner = document.getElementById('cardInner');
+    const cardScene = document.getElementById('cardScene');
+    const frontContext = document.getElementById('frontContext');
+    const frontPhrase = document.getElementById('frontPhrase');
+    const frontHint = document.getElementById('frontHint');
+    const backStatusBadge = document.getElementById('backStatusBadge');
+    const backExplanation = document.getElementById('backExplanation');
+    const backExampleEn = document.getElementById('backExampleEn');
+    const backExampleAr = document.getElementById('backExampleAr');
+    const cardCounter = document.getElementById('cardCounter');
+    const progressCount = document.getElementById('progressCount');
+    const progressBar = document.getElementById('progressBar');
+    const toast = document.getElementById('toast');
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function saveState() {
+      localStorage.setItem('aussie_decks_v1', JSON.stringify(decks));
+      localStorage.setItem('aussie_mastered_v1', JSON.stringify([...masteredIds]));
+      localStorage.setItem('aussie_extra_v1', JSON.stringify(extraLoaded));
+    }
+
+    function speakText(text, isAussie) {
+      if (!('speechSynthesis' in window)) {
+        showToast('النطق الصوتي غير مدعوم في هذا المتصفح');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      const voices = window.speechSynthesis.getVoices();
+      const targetLang = isAussie ? 'en-AU' : 'en-US';
+      const preferredVoice = voices.find(v => v.lang.includes(targetLang)) || voices.find(v => v.lang.startsWith('en'));
+      if (preferredVoice) utterance.voice = preferredVoice;
+      utterance.lang = targetLang;
+      utterance.rate = 0.92;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function renderCard() {
+      const list = decks[currentCat];
+      if (!list || list.length === 0) return;
+      if (currentIndex >= list.length) currentIndex = 0;
+      if (currentIndex < 0) currentIndex = list.length - 1;
+
+      const card = list[currentIndex];
+      cardInner.classList.remove('is-flipped');
+
+      frontContext.textContent = card.context;
+      frontPhrase.textContent = card.phrase;
+      frontHint.textContent = card.hint;
+
+      const isMastered = masteredIds.has(card.id);
+      backStatusBadge.textContent = isMastered ? '✅ تم الحفظ' : '🔁 قيد المراجعة';
+      backStatusBadge.className = isMastered ? 'badge mastered-tag' : 'badge';
+
+      backExplanation.textContent = card.explanation;
+      backExampleEn.textContent = card.exampleEn;
+      backExampleAr.textContent = card.exampleAr;
+
+      cardCounter.textContent = `${currentIndex + 1} / ${list.length}`;
+
+      // Progress
+      const masteredInCat = list.filter(c => masteredIds.has(c.id)).length;
+      progressCount.textContent = `${masteredInCat} / ${list.length} محفوظة`;
+      const pct = Math.round((masteredInCat / list.length) * 100);
+      progressBar.style.width = `${pct}%`;
+    }
+
+    // Card Flip
+    cardScene.addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      cardInner.classList.toggle('is-flipped');
+    });
+
+    // Audio Buttons
+    document.getElementById('speakFrontBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const card = decks[currentCat][currentIndex];
+      const cleanText = card.phrase.includes(':') ? card.phrase.split(':')[1] : card.phrase;
+      speakText(cleanText, currentCat === 'aussie');
+    });
+
+    document.getElementById('speakExampleBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const card = decks[currentCat][currentIndex];
+      speakText(card.exampleEn, currentCat === 'aussie');
+    });
+
+    // Navigation
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      currentIndex = (currentIndex + 1) % decks[currentCat].length;
+      renderCard();
+    });
+
+    document.getElementById('prevBtn').addEventListener('click', () => {
+      currentIndex = (currentIndex - 1 + decks[currentCat].length) % decks[currentCat].length;
+      renderCard();
+    });
+
+    // Review / Mastered
+    document.getElementById('masteredBtn').addEventListener('click', () => {
+      const card = decks[currentCat][currentIndex];
+      masteredIds.add(card.id);
+      saveState();
+      showToast('أحسنت! تم تعليم البطاقة كمحفوظة ✅');
+      currentIndex = (currentIndex + 1) % decks[currentCat].length;
+      renderCard();
+    });
+
+    document.getElementById('reviewBtn').addEventListener('click', () => {
+      const card = decks[currentCat][currentIndex];
+      masteredIds.delete(card.id);
+      // Move card 2 positions ahead for quick review
+      const list = decks[currentCat];
+      if (list.length > 2) {
+        list.splice(currentIndex, 1);
+        const newPos = Math.min(currentIndex + 2, list.length);
+        list.splice(newPos, 0, card);
+      }
+      saveState();
+      showToast('ستظهر لك للمراجعة قريباً 🔁');
+      renderCard();
+    });
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentCat = btn.dataset.cat;
+        currentIndex = 0;
+        renderCard();
+      });
+    });
+
+    // Theme Toggle
+    const themeBtn = document.getElementById('themeBtn');
+    if (localStorage.getItem('aussie_theme') === 'dark') {
+      document.body.classList.add('dark');
+      themeBtn.textContent = '☀️';
+    }
+    themeBtn.addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      const isDark = document.body.classList.contains('dark');
+      themeBtn.textContent = isDark ? '☀️' : '🌙';
+      localStorage.setItem('aussie_theme', isDark ? 'dark' : 'light');
+    });
+
+    // Reset Progress
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      masteredIds.clear();
+      saveState();
+      renderCard();
+      showToast('تمت إعادة ضبط التقدم');
+    });
+
+    // Modal Controls
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    document.getElementById('openModalBtn').addEventListener('click', () => {
+      modalBackdrop.classList.add('open');
+    });
+    document.getElementById('closeModalBtn').addEventListener('click', () => {
+      modalBackdrop.classList.remove('open');
+    });
+
+    document.getElementById('loadExtraPackBtn').addEventListener('click', () => {
+      if (extraLoaded[currentCat]) {
+        showToast('تمت إضافة الحزمة الإضافية لهذا القسم مسبقاً!');
+        return;
+      }
+      decks[currentCat].push(...EXTRA_PACKS[currentCat]);
+      extraLoaded[currentCat] = true;
+      saveState();
+      renderCard();
+      modalBackdrop.classList.remove('open');
+      showToast('تمت إضافة 5 بطاقات جديدة بنجاح! 🎉');
+    });
+
+    document.getElementById('saveCustomCardBtn').addEventListener('click', () => {
+      const phrase = document.getElementById('customPhrase').value.trim();
+      const hint = document.getElementById('customHint').value.trim();
+      const context = document.getElementById('customContext').value.trim() || 'بطاقة مخصصة';
+      const explanation = document.getElementById('customExplanation').value.trim();
+      const exampleEn = document.getElementById('customExEn').value.trim();
+      const exampleAr = document.getElementById('customExAr').value.trim();
+
+      if (!phrase || !hint || !explanation) {
+        showToast('يرجى إدخال العبارة والمعنى والشرح على الأقل');
+        return;
+      }
+
+      decks[currentCat].push({
+        id: 'custom_' + Date.now(),
+        phrase,
+        hint,
+        context,
+        explanation,
+        exampleEn: exampleEn || phrase,
+        exampleAr: exampleAr || hint
+      });
+
+      saveState();
+      currentIndex = decks[currentCat].length - 1;
+      renderCard();
+
+      ['customPhrase', 'customHint', 'customContext', 'customExplanation', 'customExEn', 'customExAr']
+        .forEach(id => document.getElementById(id).value = '');
+
+      modalBackdrop.classList.remove('open');
+      showToast('تم حفظ بطاقتك الجديدة! ✨');
+    });
+
+    // Load voices & initial render
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => {};
+    }
+    renderCard();
+  </script>
+</body>
+</html>
